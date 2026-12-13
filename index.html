@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#04100f">
+<meta name="description" content="UltraCam: aplikasi kamera Android dengan tampilan liquid glass, zoom halus, dan filter warna LUT real-time. Rilis 15 Desember 2026, 14.00 WIB.">
+<title>UltraCam: Kamera Android dengan Tampilan Liquid Glass</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#04100f;--t:#eafaf7;--m:rgba(234,250,247,.64);--teal:#19d3b5;--amb:#ffb454;--sky:#4cc3ff;--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--t);font:400 16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
+h1,h2,h3{font-family:Sora,system-ui,sans-serif;margin:0;line-height:1.12;letter-spacing:-.02em}
+h2{font-size:clamp(28px,5vw,46px);font-weight:600}
+h3{font-size:20px;font-weight:600;letter-spacing:-.01em}
+p{margin:0;color:var(--m)}
+a{color:inherit;text-decoration:none}
+section{position:relative;max-width:1120px;margin:0 auto;padding:clamp(56px,10vw,110px) 20px 0;scroll-margin-top:70px}
+.hd{max-width:620px;margin-bottom:30px}.hd p{margin-top:12px}
+
+/* Latar: cahaya teal, amber, dan biru langit */
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden}
+.bg i{position:absolute;border-radius:50%;will-change:transform}
+.bg i:nth-child(1){width:80vmax;height:80vmax;left:-30vmax;top:-34vmax;opacity:.5;background:radial-gradient(closest-side,rgba(25,211,181,.9),rgba(25,211,181,0));animation:d1 30s ease-in-out infinite alternate}
+.bg i:nth-child(2){width:62vmax;height:62vmax;right:-26vmax;top:26vh;opacity:.42;background:radial-gradient(closest-side,rgba(255,180,84,.85),rgba(255,180,84,0));animation:d2 36s ease-in-out infinite alternate}
+.bg i:nth-child(3){width:70vmax;height:70vmax;left:10vw;bottom:-42vmax;opacity:.4;background:radial-gradient(closest-side,rgba(76,195,255,.85),rgba(76,195,255,0));animation:d3 42s ease-in-out infinite alternate}
+@keyframes d1{to{transform:translate3d(38vmax,26vmax,0) scale(1.15)}}
+@keyframes d2{to{transform:translate3d(-36vmax,-22vmax,0) scale(.9)}}
+@keyframes d3{to{transform:translate3d(30vmax,-26vmax,0) scale(1.25)}}
+
+.g{background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.04));-webkit-backdrop-filter:blur(26px) saturate(165%);backdrop-filter:blur(26px) saturate(165%);border:1px solid rgba(255,255,255,.15);box-shadow:inset 0 1px 0 rgba(255,255,255,.38),inset 0 0 28px rgba(255,255,255,.04),0 24px 60px rgba(0,0,0,.35);border-radius:28px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 24px;border-radius:99px;border:0;font:600 15px/1 system-ui,sans-serif;color:#04100f;background:linear-gradient(120deg,var(--teal),var(--amb));cursor:pointer;transition:transform .45s var(--ease),box-shadow .4s ease;box-shadow:0 10px 30px rgba(25,211,181,.28)}
+.btn:hover{transform:translateY(-2px)}.btn:active{transform:scale(.96)}
+.btn.o{color:var(--t);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);box-shadow:none}
+
+/* Navigasi */
+nav{position:fixed;z-index:20;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(94vw,780px);display:flex;align-items:center;justify-content:space-between;gap:14px;padding:8px 8px 8px 16px;border-radius:99px}
+.br{display:flex;align-items:center;gap:10px;font:700 17px/1 Sora,system-ui,sans-serif}
+.lens{width:24px;height:24px;border-radius:50%;background:radial-gradient(circle,#04100f 27%,rgba(4,16,15,0) 29%),conic-gradient(from 30deg,#19d3b5,#4cc3ff,#ffb454,#19d3b5);box-shadow:0 0 14px rgba(25,211,181,.7)}
+.lk{display:none;gap:22px;font-size:14px;color:var(--m)}.lk a:hover{color:var(--t)}
+nav .btn{min-height:38px;padding:0 18px;font-size:14px}
+@media(min-width:720px){.lk{display:flex}}
+
+/* Hero */
+.hero{display:grid;gap:40px;align-items:center;padding-top:clamp(110px,16vw,150px)}
+.hero h1{font-size:clamp(40px,8vw,76px);font-weight:700}
+.hero p{margin:18px 0 28px;font-size:clamp(16px,2.4vw,19px);max-width:520px}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+.hero>div:first-child{animation:fade 1.2s ease both}
+@media(min-width:860px){.hero{grid-template-columns:1.1fr .9fr}}
+
+.phone{justify-self:center;width:min(290px,70vw);aspect-ratio:9/18.5;padding:9px;border-radius:46px;animation:flt 8s ease-in-out infinite}
+.scr{position:relative;height:100%;border-radius:38px;overflow:hidden;background:#06201e;--z:1}
+.sc{position:absolute;inset:0;transform:scale(var(--z,1));transition:transform 1.1s var(--ease),filter .5s ease;background:radial-gradient(circle at 68% 34%,#fff4d6 0 4%,#ffd089 9%,rgba(255,176,84,0) 30%),radial-gradient(120% 60% at 30% 108%,#052b2a 0 55%,transparent 56%),radial-gradient(100% 50% at 90% 112%,#0a4a46 0 55%,transparent 56%),linear-gradient(180deg,#4cc3ff 0%,#8fe3d6 45%,#ffc27a 78%,#ff9c4a 100%)}
+.tp{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between}
+.tp i{position:relative;width:34px;height:34px;border-radius:50%}
+.tp i::after{content:"";position:absolute;inset:11px;border:2px solid rgba(255,255,255,.88);border-radius:50%}
+.tp i:nth-child(2)::after{border-radius:4px}.tp i:nth-child(3)::after{border-radius:50% 50% 3px 3px}.tp i:nth-child(4)::after{inset:11px 9px;border-width:0 0 2px}
+.zm{position:absolute;left:50%;bottom:150px;transform:translateX(-50%);display:flex;gap:4px;padding:4px;border-radius:99px}
+.zm b{width:32px;height:32px;display:grid;place-items:center;border-radius:50%;font-size:12px;font-weight:600;transition:all .6s var(--ease)}
+.zm b.on{background:rgba(255,255,255,.9);color:#04100f;transform:scale(1.12)}
+.cr{position:absolute;left:0;right:0;bottom:106px;display:flex;justify-content:center;gap:16px;font-size:12px;font-weight:600;color:rgba(255,255,255,.75)}
+.cr u{text-decoration:none;color:var(--amb)}
+.sh{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);width:68px;height:68px;border-radius:50%;border:4px solid rgba(255,255,255,.92);display:grid;place-items:center}
+.sh span{width:50px;height:50px;border-radius:50%;background:#fff;animation:pls 2.4s ease-in-out infinite}
+@keyframes flt{50%{transform:translateY(-10px)}}
+@keyframes pls{50%{transform:scale(.88)}}
+
+/* Hitung mundur */
+.rl{padding:clamp(22px,5vw,44px)}
+.rl h2{margin-bottom:8px}
+.cd{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(8px,2vw,18px);margin:26px 0 22px}
+.c{display:flex;flex-direction:column;align-items:center;padding:clamp(14px,3vw,28px) 4px;border-radius:22px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
+.num{display:flex;font:300 clamp(34px,10.5vw,92px)/1.12 Sora,system-ui,sans-serif}
+.dg{position:relative;width:.66em;height:1.12em;overflow:hidden}
+.dg i{position:absolute;inset:0;font-style:normal;text-align:center}
+.dg .in{animation:rin .65s var(--ease) both}.dg .out{animation:rout .65s var(--ease) both}
+.l{font-size:clamp(12px,2.6vw,15px);color:var(--m)}
+.pb{height:5px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden;margin-bottom:22px}
+.pb i{display:block;height:100%;transform-origin:left;transform:scaleX(var(--p,0));background:linear-gradient(90deg,var(--teal),var(--amb))}
+.done .cd,.done .pb{opacity:.35}
+
+/* Fitur (bento) */
+.bento{display:grid;gap:16px}
+.tile{padding:26px}.tile h3{margin-bottom:8px}
+.tile .ic{width:44px;height:44px;border-radius:14px;margin-bottom:18px;background:linear-gradient(135deg,rgba(25,211,181,.9),rgba(76,195,255,.8));box-shadow:0 8px 24px rgba(25,211,181,.3)}
+.tile:nth-child(2) .ic{background:linear-gradient(135deg,var(--amb),#ff7e5f)}
+.tile:nth-child(4) .ic{background:linear-gradient(135deg,var(--sky),var(--teal))}
+.tile:nth-child(5) .ic{background:linear-gradient(135deg,#ffe29a,var(--amb))}
+@media(min-width:860px){.bento{grid-template-columns:repeat(6,1fr)}.tile{grid-column:span 2}.tile:nth-child(-n+2){grid-column:span 3}}
+
+/* Tab dan panel */
+.tabs{position:relative;display:inline-flex;max-width:100%;overflow-x:auto;padding:4px;border-radius:99px;scrollbar-width:none;margin-bottom:22px}
+.tabs::-webkit-scrollbar{display:none}
+.tabs::before{content:"";position:absolute;left:0;top:4px;bottom:4px;width:var(--w,0);transform:translateX(var(--x,0));border-radius:99px;background:rgba(255,255,255,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.4);transition:transform .5s var(--ease),width .5s var(--ease)}
+.tabs button{position:relative;flex:none;border:0;background:none;color:var(--m);font:600 14px/1 system-ui,sans-serif;padding:12px 18px;border-radius:99px;cursor:pointer;transition:color .3s}
+.tabs button.on{color:var(--t)}
+.pn{display:none;padding:clamp(22px,4vw,38px)}.pn.on{display:block;animation:fade .55s ease both}
+.pn h3{font-size:clamp(22px,4vw,30px);margin-bottom:10px}.pn p{max-width:560px}
+
+/* Filter LUT */
+.lut{display:grid;gap:22px}
+@media(min-width:860px){.lut{grid-template-columns:1.2fr 1fr;align-items:center}}
+.pv{position:relative;aspect-ratio:4/3;overflow:hidden;padding:0}
+.ov{position:absolute;inset:0;mix-blend-mode:soft-light;opacity:0;transition:opacity .5s ease}
+.nm{position:absolute;left:14px;bottom:14px;padding:8px 16px;border-radius:99px;font-size:13px;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 20px}
+.chips button{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:var(--t);font:500 13px/1 system-ui,sans-serif;padding:10px 14px;border-radius:99px;cursor:pointer;transition:all .35s var(--ease)}
+.chips button.on{background:linear-gradient(120deg,var(--teal),var(--amb));color:#04100f;border-color:transparent;transform:scale(1.04)}
+.sl{display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px}
+input[type=range]{width:100%;accent-color:var(--teal)}
+small{display:block;margin-top:14px;color:var(--m);font-size:13px}
+
+footer{max-width:1120px;margin:clamp(70px,12vw,130px) auto 0;padding:0 20px 40px}
+footer .g{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding:22px 28px;border-radius:99px}
+
+.rv{opacity:0;transform:translateY(18px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+.rv.in{opacity:1;transform:none}
+.bento .rv:nth-child(2){transition-delay:.08s}.bento .rv:nth-child(3){transition-delay:.04s}.bento .rv:nth-child(4){transition-delay:.12s}.bento .rv:nth-child(5){transition-delay:.2s}
+
+@keyframes rin{from{transform:translateY(62%) scale(.92);opacity:0}}
+@keyframes rout{to{transform:translateY(-62%) scale(.92);opacity:0}}
+@keyframes fade{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){.bg i,.phone,.sh span{animation:none}.rv{opacity:1;transform:none;transition:none}.dg .in,.dg .out{animation-duration:.01s}}
+
+/* Tambahan modern */
+.sp{position:absolute;left:22px;right:22px;bottom:0;height:2px;border-radius:2px;transform-origin:left;transform:scaleX(var(--sp,0));background:linear-gradient(90deg,var(--teal),var(--amb))}
+.bd{display:inline-flex;align-items:center;gap:10px;padding:8px 16px 8px 12px;border-radius:99px;font-size:14px;margin-bottom:22px;color:var(--t)}
+.bd i,.st i{width:8px;height:8px;border-radius:50%;background:var(--amb);animation:ping 2s ease-out infinite}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(255,180,84,.6)}100%{box-shadow:0 0 0 12px rgba(255,180,84,0)}}
+.gi{width:20px;height:20px;fill:currentColor;flex:none;margin-right:10px}
+.mq{width:min(1080px,calc(100% - 40px));margin:clamp(48px,8vw,80px) auto 0;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
+.mt{display:flex;width:max-content;animation:mq 45s linear infinite}
+.mt span{display:flex;align-items:center;padding:0 22px;font:600 clamp(15px,2.6vw,19px) Sora,system-ui,sans-serif;color:var(--m);white-space:nowrap}
+.mt span::before{content:"";width:6px;height:6px;border-radius:50%;margin-right:22px;background:linear-gradient(135deg,var(--teal),var(--amb))}
+@keyframes mq{to{transform:translateX(-50%)}}
+.tile,.dl{position:relative;overflow:hidden}
+.tile::before,.dl::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .4s ease;background:radial-gradient(380px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.16),transparent 60%)}
+.tile:hover::before,.dl:hover::before{opacity:1}
+.dl{display:grid;gap:30px;padding:clamp(24px,5vw,48px);align-items:center}
+@media(min-width:860px){.dl{grid-template-columns:1.1fr .9fr}}
+.st{display:flex;width:fit-content;align-items:center;gap:10px;padding:8px 16px;border-radius:99px;font-size:14px;font-weight:600;margin:18px 0 24px}
+.stp{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.stp li{display:flex;gap:14px;align-items:center;padding:16px 18px;border-radius:20px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:var(--m)}
+.stp b{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:600 14px Sora,sans-serif;color:#04100f;background:linear-gradient(135deg,var(--teal),var(--amb))}
+.big{min-height:56px;padding:0 28px;font-size:16px}
+.soon{margin-left:12px;padding:5px 10px;border-radius:99px;font-size:12px;background:rgba(4,16,15,.16)}
+.md{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;background:rgba(2,8,8,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);opacity:0;visibility:hidden;transition:opacity .4s ease,visibility .4s}
+.md.open{opacity:1;visibility:visible}
+.mb{width:min(440px,100%);padding:32px;text-align:center;transform:translateY(24px) scale(.94);transition:transform .6s var(--ease)}
+.md.open .mb{transform:none}
+.ic2{width:60px;height:60px;border-radius:20px;margin:0 auto 18px;display:grid;place-items:center;background:linear-gradient(135deg,var(--amb),#ff7e5f);box-shadow:0 10px 28px rgba(255,126,95,.35)}
+.mb h3{font-size:24px;margin-bottom:10px}
+.mr{margin:18px 0 24px;font:600 15px Sora,system-ui,sans-serif;color:var(--t)}
+@media(prefers-reduced-motion:reduce){.mt,.bd i,.st i{animation:none}}
+</style>
+</head>
+<body>
+<div class="bg"><i></i><i></i><i></i></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="gh" viewBox="0 0 24 24"><path d="M12 .5C5.73.5.5 5.73.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5Z"/></symbol></svg>
+
+<nav class="g">
+  <a class="br" href="#top"><span class="lens"></span>UltraCam</a>
+  <div class="lk"><a href="#fitur">Fitur</a><a href="#mode">Mode</a><a href="#lut">Filter</a><a href="#performa">Performa</a><a href="#unduh">Unduh</a></div>
+  <a class="btn" href="#unduh">Unduh</a><i class="sp" id="sp"></i>
+</nav>
+
+<section class="hero" id="top">
+  <div>
+    <a class="bd g" href="#rilis"><i></i>Rilis 15 Desember 2026</a>
+    <h1>Kamera yang terasa seperti kaca</h1>
+    <p>UltraCam adalah aplikasi kamera Android dengan tampilan liquid glass, zoom yang halus, dan filter warna LUT yang langsung terlihat di layar.</p>
+    <div class="row"><button class="btn" data-dl><svg class="gi"><use href="#gh"/></svg>Unduh di GitHub</button><a class="btn o" href="#rilis">Lihat hitung mundur</a></div>
+  </div>
+  <div class="phone g">
+    <div class="scr" id="scr">
+      <div class="sc"></div>
+      <div class="tp"><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i></div>
+      <div class="zm g" id="zm"><b class="on">1x</b><b>2x</b><b>3x</b></div>
+      <div class="cr"><span>Sinematik</span><span>Video</span><u>Foto</u><span>Potret</span></div>
+      <div class="sh"><span></span></div>
+    </div>
+  </div>
+</section>
+
+<div class="mq" aria-hidden="true"><div class="mt"><span>Sinematik</span><span>Video</span><span>Foto</span><span>Potret</span><span>Malam</span><span>Pro</span><span>Apple Log 2 Restore</span><span>Blue HD</span><span>BM4</span><span>Clean GV</span><span>Green 2</span><span>Long Beach Morning</span><span>Kodacrome 64</span><span>VID JHK4</span><span>Water HD</span><span>Liquid glass</span><span>Auto</span><span>High Quality</span><span>Smooth</span><span>Sinematik</span><span>Video</span><span>Foto</span><span>Potret</span><span>Malam</span><span>Pro</span><span>Apple Log 2 Restore</span><span>Blue HD</span><span>BM4</span><span>Clean GV</span><span>Green 2</span><span>Long Beach Morning</span><span>Kodacrome 64</span><span>VID JHK4</span><span>Water HD</span><span>Liquid glass</span><span>Auto</span><span>High Quality</span><span>Smooth</span></div></div>
+
+<section id="rilis">
+  <div class="rl g" id="rl">
+    <h2 id="rt">Rilis sebentar lagi</h2>
+    <p>Selasa, 15 Desember 2026, pukul 14.00 WIB</p>
+    <div class="cd" role="timer" aria-label="Hitung mundur rilis UltraCam">
+      <div class="c"><div class="num"></div><span class="l">hari</span></div>
+      <div class="c"><div class="num"></div><span class="l">jam</span></div>
+      <div class="c"><div class="num"></div><span class="l">menit</span></div>
+      <div class="c"><div class="num"></div><span class="l">detik</span></div>
+    </div>
+    <div class="pb" id="pb"><i></i></div>
+    <button class="btn" id="ics">Ingatkan saya di kalender</button>
+  </div>
+</section>
+
+<section id="fitur">
+  <div class="hd"><h2>Yang ada di dalam UltraCam</h2><p>Dibuat agar terasa akrab seperti kamera bawaan HP, tapi dengan ciri khas sendiri.</p></div>
+  <div class="bento">
+    <div class="tile g rv"><div class="ic"></div><h3>Tampilan liquid glass</h3><p>Tombol, penggeser, dan carousel mode dibuat dari kaca bening yang responsif di ujung jari, dengan susunan yang mudah dikenali.</p></div>
+    <div class="tile g rv"><div class="ic"></div><h3>Filter LUT real-time</h3><p>Sembilan filter warna sinematik langsung terlihat di preview, lalu ikut tersimpan di foto dan video. Intensitasnya bisa diatur dari 0 sampai 100%.</p></div>
+    <div class="tile g rv"><div class="ic"></div><h3>Zoom yang halus</h3><p>Pilih 1x, 2x, atau 3x dan nikmati perpindahan yang mulus mengikuti kemampuan lensa HP-mu.</p></div>
+    <div class="tile g rv"><div class="ic"></div><h3>Tiga mode performa</h3><p>Auto, High Quality, atau Smooth. Pilih sesuai kebutuhan HP dan rekamanmu.</p></div>
+    <div class="tile g rv"><div class="ic"></div><h3>Langsung ke galeri</h3><p>Foto dan video otomatis tersimpan ke galeri, tanpa langkah tambahan.</p></div>
+  </div>
+</section>
+
+<section id="mode">
+  <div class="hd"><h2>Enam mode, satu geseran</h2><p>Pilih mode untuk melihat kegunaannya.</p></div>
+  <div class="tabs g" data-for="mp"><button class="on" data-i="0">Sinematik</button><button data-i="1">Video</button><button data-i="2">Foto</button><button data-i="3">Potret</button><button data-i="4">Malam</button><button data-i="5">Pro</button></div>
+  <div id="mp" class="g" style="padding:0">
+    <div class="pn on"><h3>Sinematik</h3><p>Rekaman bergaya film dengan latar yang lembut dan fokus yang terasa tenang.</p></div>
+    <div class="pn"><h3>Video</h3><p>Rekam video yang lancar, dengan zoom yang tetap mulus saat kamera berjalan.</p></div>
+    <div class="pn"><h3>Foto</h3><p>Jepretan cepat dengan filter LUT yang ikut tersimpan di hasil akhir.</p></div>
+    <div class="pn"><h3>Potret</h3><p>Subjek tampil tajam dengan latar belakang yang diburamkan.</p></div>
+    <div class="pn"><h3>Malam</h3><p>Dibuat untuk cahaya redup agar hasil tetap bersih dan terang.</p></div>
+    <div class="pn"><h3>Pro</h3><p>Kontrol manual untuk kamu yang ingin mengatur semuanya sendiri.</p></div>
+  </div>
+</section>
+
+<section id="lut">
+  <div class="hd"><h2>Warna yang bisa kamu pilih sendiri</h2><p>Coba simulasi filter LUT di bawah ini, lalu geser intensitasnya.</p></div>
+  <div class="lut">
+    <div class="pv g"><div class="sc" id="lsc"></div><div class="ov" id="ov"></div><div class="nm g" id="ln">Tanpa filter</div></div>
+    <div>
+      <div class="chips" id="lc"></div>
+      <div class="sl"><span>Intensitas</span><span id="sv">70%</span></div>
+      <input type="range" id="si" min="0" max="100" value="70" aria-label="Intensitas filter">
+      <small>Ini simulasi tampilan. Hasil asli mengikuti file LUT di dalam aplikasi.</small>
+    </div>
+  </div>
+</section>
+
+<section id="performa">
+  <div class="hd"><h2>Pilih lancar atau tajam</h2><p>UltraCam punya tiga mode performa.</p></div>
+  <div class="tabs g" data-for="pp"><button class="on" data-i="0">Auto</button><button data-i="1">High Quality</button><button data-i="2">Smooth</button></div>
+  <div id="pp" class="g" style="padding:0">
+    <div class="pn on"><h3>Auto</h3><p>UltraCam menyesuaikan kualitas dengan kemampuan HP-mu, jadi kamu tidak perlu repot mengatur.</p></div>
+    <div class="pn"><h3>High Quality</h3><p>Kualitas gambar didahulukan. Cocok untuk HP yang kuat dan hasil yang ingin sebersih mungkin.</p></div>
+    <div class="pn"><h3>Smooth</h3><p>Rekaman yang lancar didahulukan, dengan resolusi kelas 720p supaya tidak patah-patah.</p></div>
+  </div>
+</section>
+
+<section id="unduh">
+  <div class="dl g rv">
+    <div>
+      <h2>Unduh UltraCam</h2>
+      <p style="margin-top:12px">Aplikasi akan tersedia lewat GitHub begitu rilis dibuka.</p>
+      <div class="st g"><i></i><span id="ds">Belum rilis</span></div>
+      <button class="btn big" data-dl><svg class="gi"><use href="#gh"/></svg>Unduh di GitHub<span class="soon">Segera</span></button>
+    </div>
+    <ol class="stp">
+      <li><b>1</b>Buka halaman rilis UltraCam di GitHub</li>
+      <li><b>2</b>Unduh file APK terbaru</li>
+      <li><b>3</b>Pasang di Android lalu buka UltraCam</li>
+    </ol>
+  </div>
+</section>
+
+<div class="md" id="md" role="dialog" aria-modal="true" aria-labelledby="mt1">
+  <div class="mb g">
+    <div class="ic2"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#04100f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="3"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
+    <h3 id="mt1">UltraCam belum dirilis</h3>
+    <p>Unduhan lewat GitHub akan dibuka pada Selasa, 15 Desember 2026, pukul 14.00 WIB.</p>
+    <div class="mr" id="mr"></div>
+    <div class="row" style="justify-content:center"><button class="btn" id="mn">Ingatkan saya</button><button class="btn o" id="mx">Mengerti</button></div>
+  </div>
+</div>
+
+<footer>
+  <div class="g"><span class="br"><span class="lens"></span>UltraCam</span><span style="color:var(--m);font-size:14px">Rilis 15 Desember 2026, 14.00 WIB</span><a class="btn o" href="#top" style="min-height:38px">Kembali ke atas</a></div>
+</footer>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const T = new Date('2026-12-15T14:00:00+07:00').getTime(); // 15 Des 2026, 14.00 WIB
+
+  /* Angka hitung mundur: yang lama naik, yang baru masuk dari bawah */
+  const U = $$('.num').map(el => ({ el, c: [] }));
+  function flip(g, ch, first) {
+    const old = g.e.lastElementChild, n = document.createElement('i');
+    n.textContent = ch;
+    if (old) { if (first) old.remove(); else { old.className = 'out'; setTimeout(() => old.remove(), 700); } }
+    if (!first) n.className = 'in';
+    g.e.append(n);
+  }
+  function put(u, n) {
+    let s = String(n); const w = Math.max(2, s.length, u.c.length); s = s.padStart(w, '0');
+    while (u.c.length < w) { const g = { e: Object.assign(document.createElement('span'), { className: 'dg' }), v: null }; u.c.unshift(g); u.el.prepend(g.e); }
+    for (let i = 0; i < w; i++) { const g = u.c[i]; if (g.v !== s[i]) { flip(g, s[i], g.v === null); g.v = s[i]; } }
+  }
+  const pb = $('#pb'), last = [-1, -1, -1, -1];
+  function done() {
+    $('#rl').classList.add('done'); $('#rt').textContent = 'UltraCam sudah rilis'; document.title = 'UltraCam sudah rilis'; $('#ds').textContent = 'Sudah rilis'; $$('.soon').forEach(x => x.remove());
+    U.forEach(u => put(u, 0)); pb.style.setProperty('--p', 1);
+  }
+  function tick() {
+    const r = T - Date.now();
+    if (r <= 0) return done();
+    [Math.floor(r / 864e5), Math.floor(r % 864e5 / 36e5), Math.floor(r % 36e5 / 6e4), Math.floor(r % 6e4 / 1e3)]
+      .forEach((x, i) => { if (x !== last[i]) { last[i] = x; put(U[i], x); } });
+    pb.style.setProperty('--p', 1 - (r % 6e4) / 6e4); // garis mengisi mulus sepanjang satu menit
+    requestAnimationFrame(tick);
+  }
+  tick();
+
+  /* Pengingat kalender (.ics) */
+  $('#ics').onclick = () => {
+    const f = 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:ultracam-rilis\r\nDTSTAMP:20261212T000000Z\r\nDTSTART:20261215T070000Z\r\nDTEND:20261215T080000Z\r\nSUMMARY:Rilis UltraCam\r\nEND:VEVENT\r\nEND:VCALENDAR';
+    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([f], { type: 'text/calendar' })), download: 'UltraCam-rilis.ics' });
+    a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+
+  /* Ponsel di hero: zoom 1x, 2x, 3x bergantian */
+  const scr = $('#scr'), zb = $$('#zm b'), Z = [1, 1.5, 2.2]; let zi = 0;
+  setInterval(() => { zi = (zi + 1) % 3; scr.style.setProperty('--z', Z[zi]); zb.forEach((b, i) => b.classList.toggle('on', i === zi)); }, 2600);
+
+  /* Tab dengan penanda yang meluncur */
+  const mv = (t, b) => { t.style.setProperty('--x', b.offsetLeft + 'px'); t.style.setProperty('--w', b.offsetWidth + 'px'); };
+  $$('.tabs').forEach(t => {
+    const ps = $$('#' + t.dataset.for + ' .pn');
+    t.onclick = e => {
+      const b = e.target.closest('button'); if (!b) return;
+      [...t.children].forEach(x => x.classList.toggle('on', x === b));
+      ps.forEach((p, i) => p.classList.toggle('on', i == b.dataset.i));
+      mv(t, b);
+    };
+    const set = () => mv(t, t.querySelector('.on')); set(); addEventListener('resize', set);
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(set);
+  });
+
+  /* Simulasi filter LUT */
+  const L = [['Tanpa filter', '#000', '#000', 1, 1, 0], ['Apple Log 2 Restore', '#ffd9a8', '#5aa7a0', 1.15, 1.12, 0], ['Blue HD', '#4cc3ff', '#0b3a5c', 1.2, 1.05, -10],
+    ['BM4', '#ffb454', '#2b6f6a', 1.1, 1.15, 0], ['Clean GV', '#e6fff9', '#bfe9e0', 1, 1.05, 0], ['Green 2', '#3fe07a', '#0c4a36', 1.25, 1.08, 15],
+    ['Long Beach Morning', '#ffcf9e', '#7fd6d0', 1.1, 1, 0], ['Kodacrome 64', '#ff8a3d', '#7a3b12', 1.3, 1.2, 0], ['VID JHK4', '#9fe3ff', '#1d4d5e', 1.05, 1.1, 0], ['Water HD', '#19d3b5', '#073b4c', 1.2, 1.05, -5]];
+  const lc = $('#lc'), si = $('#si'); let li = 0;
+  L.forEach((l, i) => {
+    const b = document.createElement('button'); b.textContent = l[0]; if (!i) b.className = 'on';
+    b.onclick = () => { li = i; [...lc.children].forEach((x, j) => x.classList.toggle('on', j === i)); up(); };
+    lc.append(b);
+  });
+  function up() {
+    const l = L[li], a = li ? si.value / 100 : 0;
+    $('#ov').style.background = `linear-gradient(160deg,${l[1]},${l[2]})`; $('#ov').style.opacity = a;
+    $('#lsc').style.filter = `saturate(${1 + (l[3] - 1) * a}) contrast(${1 + (l[4] - 1) * a}) hue-rotate(${l[5] * a}deg)`;
+    $('#ln').textContent = li ? `${l[0]}, ${si.value}%` : 'Tanpa filter'; $('#sv').textContent = si.value + '%';
+  }
+  si.oninput = up; up();
+
+  /* Unduh via GitHub: sebelum rilis, tampilkan pesan belum rilis */
+  const GITHUB_URL = 'https://github.com/'; // ganti dengan link rilis GitHub UltraCam
+  const md = $('#md'); let mi;
+  const rem = () => { const r = Math.max(0, T - Date.now()); return `Tersisa ${Math.floor(r / 864e5)} hari ${Math.floor(r % 864e5 / 36e5)} jam ${Math.floor(r % 36e5 / 6e4)} menit ${Math.floor(r % 6e4 / 1e3)} detik`; };
+  const openM = () => { $('#mr').textContent = rem(); mi = setInterval(() => { $('#mr').textContent = rem(); }, 1000); md.classList.add('open'); $('#mx').focus(); };
+  const closeM = () => { md.classList.remove('open'); clearInterval(mi); };
+  $$('[data-dl]').forEach(b => b.onclick = () => Date.now() >= T ? window.open(GITHUB_URL, '_blank', 'noopener') : openM());
+  $('#mx').onclick = closeM; $('#mn').onclick = () => { closeM(); $('#ics').click(); };
+  md.onclick = e => { if (e.target === md) closeM(); };
+  addEventListener('keydown', e => { if (e.key === 'Escape') closeM(); });
+
+  /* Garis progres gulir dan sorot kaca yang mengikuti kursor */
+  const sp = $('#sp');
+  addEventListener('scroll', () => sp.style.setProperty('--sp', scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)), { passive: true });
+  $$('.tile,.dl').forEach(el => el.addEventListener('pointermove', e => { const r = el.getBoundingClientRect(); el.style.setProperty('--mx', e.clientX - r.left + 'px'); el.style.setProperty('--my', e.clientY - r.top + 'px'); }));
+
+  /* Muncul halus saat digulir */
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .15 });
+  $$('.rv').forEach(el => io.observe(el));
+})();
+</script>
+</body>
+</html>
